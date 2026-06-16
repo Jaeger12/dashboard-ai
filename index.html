@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard AI Sales</title>
+
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
+    <!-- Google Charts -->
+    <script type="text/javascript" src="https://www.gstatic.com/charts/loader.js"></script>
+
+    <link rel="stylesheet" href="style.css?v=31">
+</head>
+
+<body>
+
+    <div id="app-container">
+        <!-- Sidebar Navigation -->
+        <aside id="sidebar" class="glass-card">
+            <div class="sidebar-header">
+                <div class="brand-logo">
+                    <div class="logo-icon"><i class="fa-solid fa-chart-pie"></i></div>
+                    <div class="brand-text">
+                        <h2>Nalendra Fadila Saskara</h2>
+                        <span>23082010036</span>
+                    </div>
+                </div>
+            </div>
+            <nav class="sidebar-nav">
+                <button class="nav-btn active" data-target="page-1"><i class="fa-solid fa-gauge-high"></i> Home</button>
+                <button class="nav-btn" data-target="page-2"><i class="fa-solid fa-box-open"></i> Product
+                    Performance</button>
+                <button class="nav-btn" data-target="page-3"><i class="fa-solid fa-users"></i> Customer
+                    Insights</button>
+                <button class="nav-btn" data-target="page-4"><i class="fa-solid fa-earth-americas"></i> Regional
+                    Mapping</button>
+                <button class="nav-btn" data-target="page-6"><i class="fa-solid fa-chart-line"></i> Tableau
+                    Dashboard</button>
+            </nav>
+            <div class="global-filters">
+                <h4>Global Filters</h4>
+                <div class="filter-group">
+                    <label>Start Date</label>
+                    <input type="date" id="filter-start-date" class="glass-input" title="Start Date">
+                </div>
+                <div class="filter-group">
+                    <label>End Date</label>
+                    <input type="date" id="filter-end-date" class="glass-input" title="End Date">
+                </div>
+                <div class="filter-group">
+                    <label>Region</label>
+                    <select id="filter-region" class="glass-input" title="Select Region">
+                        <option value="All">All Regions</option>
+                    </select>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main id="main-content">
+
+            <!-- PAGE 1: Overview -->
+            <section id="page-1" class="page-view">
+                <header class="page-header glass-card">
+                    <h1>Home</h1>
+                </header>
+                <div id="story-page-1" class="page-story-narrative glass-card hidden">
+                    <p class="story-text"><i class="fa-solid fa-spinner fa-spin"></i> Menyusun cerita performa bisnis...
+                    </p>
+                </div>
+
+                <div class="page-layout-grid">
+                    <!-- Kiri: KPI & Main Chart -->
+                    <div class="main-column">
+                        <div class="kpi-banner grid-4">
+                            <div class="glass-card kpi-card">
+                                <span>Total Sales</span>
+                                <h2 id="kpi-sales">$0.00</h2>
+                            </div>
+                            <div class="glass-card kpi-card">
+                                <span>Total Profit</span>
+                                <h2 id="kpi-profit">$0.00</h2>
+                            </div>
+                            <div class="glass-card kpi-card">
+                                <span>Items Sold</span>
+                                <h2 id="kpi-qty">0</h2>
+                            </div>
+                            <div class="glass-card kpi-card">
+                                <span>Avg Order Value</span>
+                                <h2 id="kpi-aov">$0.00</h2>
+                            </div>
+                        </div>
+
+                        <div class="glass-card chart-box relative mt-24">
+                            <h3>Monthly Sales Trend</h3>
+                            <div class="chart-container">
+                                <canvas id="chart-monthly-trend"></canvas>
+                            </div>
+                            <!-- Anomaly Section with Tabs -->
+                            <div id="anomaly-card" class="anomaly-section hidden">
+                                <div class="anomaly-header">
+                                    <div class="anomaly-header-top">
+                                        <h3>
+                                            <i class="fa-solid fa-triangle-exclamation"></i>
+                                            Anomali Dashboard
+                                            <span id="anomaly-count-badge" class="anomaly-badge">0 anomali</span>
+                                        </h3>
+                                    </div>
+                                    
+                                    <!-- Tab Navigation -->
+                                    <div class="anomaly-tabs">
+                                        <button class="anomaly-tab-btn active" data-tab="anomaly-data-tab">
+                                            <i class="fa-solid fa-table"></i> Data Anomali
+                                        </button>
+                                        <button class="anomaly-tab-btn" data-tab="anomaly-narasi-tab">
+                                            <i class="fa-solid fa-robot"></i> Narasi AI
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <!-- Tab Contents -->
+                                <!-- Data Anomali Tab -->
+                                <div id="anomaly-data-tab" class="anomaly-tab-content active">
+                                    <!-- Card Columns -->
+                                    <div class="anomaly-cards-grid">
+                                        <div class="anomaly-cards-container">
+                                            <div id="revenue-anomalies-cards" class="anomaly-cards-group"></div>
+                                        </div>
+                                        <div class="anomaly-cards-container">
+                                            <div id="margin-anomalies-cards" class="anomaly-cards-group"></div>
+                                        </div>
+                                    </div>
+
+
+                                </div>
+
+                                <!-- Narasi AI Tab -->
+                                <div id="anomaly-narasi-tab" class="anomaly-tab-content">
+                                    <div class="anomaly-narration-section">
+                                        <div id="anomaly-narasi-content" class="anomaly-narasi-box">
+                                            <span class="a-loading"><i class="fa-solid fa-spinner fa-spin"></i> Memuat
+                                                narasi AI...</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Insights AI Section (di bawah main content) -->
+                <div class="insight-wrapper full-width">
+                    <div class="insight-column glass-card flex-col">
+                        <h3><i class="fa-solid fa-robot"></i> Insights & Recommendations AI</h3>
+                        <div id="insight-page-1" class="insight-box flex-grow">
+                            Waiting for data analysis...
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Bawah: Chat Panel & Secondary Chart -->
+                <div class="row-bottom-widgets">
+                    <div class="glass-card">
+                        <h3>Top 10 SubCategory</h3>
+                        <div class="chart-container">
+                            <canvas id="chart-subcategory"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="glass-card chat-panel flex-col">
+                        <h3><i class="fa-regular fa-comment-dots"></i> Tanya AI</h3>
+                        <div id="chat-log-page-1" class="chat-log flex-grow">
+                            <div class="chat-message ai-message">Halo! Saya adalah Asisten Bisnis AI Anda. Bagaimana saya bisa membantu Anda menganalisis data overview hari ini?</div>
+                        </div>
+                        <div class="chat-input-row">
+                            <input type="text" id="chat-input-page-1" class="glass-input chat-input"
+                                placeholder="Ask something...">
+                            <button class="btn-icon" onclick="window.AIInsight.handleInPageChat('page-1')" title="Send Chat Message"><i
+                                    class="fa-solid fa-paper-plane"></i></button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- PAGE 2: Product Performance -->
+            <section id="page-2" class="page-view hidden">
+                <header class="page-header glass-card">
+                    <h1>Product Performance</h1>
+                </header>
+                <div id="story-page-2" class="page-story-narrative glass-card hidden">
+                    <p class="story-text"><i class="fa-solid fa-spinner fa-spin"></i> Menganalisis cerita produk...</p>
+                </div>
+
+                <div class="page-layout-grid">
+                    <div class="main-column">
+                        <div class="glass-card chart-box mb-24">
+                            <h3>Discount vs Profit Impact</h3>
+                            <div class="chart-container" style="height: 220px;">
+                                <canvas id="chart-scatter-discount"></canvas>
+                            </div>
+                        </div>
+                        <div class="grid-2 gap-24">
+                            <div class="glass-card chart-box">
+                                <h3>Most Profitable Products</h3>
+                                <div class="chart-container" style="height: 200px;">
+                                    <canvas id="chart-top-profit"></canvas>
+                                </div>
+                            </div>
+                            <div class="glass-card chart-box">
+                                <h3>Products with Loss</h3>
+                                <div class="chart-container" style="height: 200px;">
+                                    <canvas id="chart-bottom-profit"></canvas>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Insights AI Section (di bawah main content) -->
+                <div class="insight-wrapper full-width">
+                    <div class="insight-column glass-card flex-col">
+                        <h3><i class="fa-solid fa-robot"></i> Insights & Recommendations AI</h3>
+                        <div id="insight-page-2" class="insight-box flex-grow">
+                            Waiting for data analysis...
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row-bottom-widgets">
+                    <div class="glass-card">
+                        <h3>Category Distribution</h3>
+                        <div class="chart-container">
+                            <canvas id="chart-category"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="glass-card chat-panel flex-col">
+                        <h3><i class="fa-regular fa-comment-dots"></i> Tanya AI</h3>
+                        <div id="chat-log-page-2" class="chat-log flex-grow">
+                            <div class="chat-message ai-message">halo! Adakah yang bisa saya bantu?</div>
+                        </div>
+                        <div class="chat-input-row">
+                            <input type="text" id="chat-input-page-2" class="glass-input chat-input"
+                                placeholder="Ask something...">
+                            <button class="btn-icon" onclick="window.AIInsight.handleInPageChat('page-2')" title="Send Chat Message"><i
+                                    class="fa-solid fa-paper-plane"></i></button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- PAGE 3: Customer Insights -->
+            <section id="page-3" class="page-view hidden">
+                <header class="page-header glass-card">
+                    <h1>Customer Insights</h1>
+                </header>
+                <div id="story-page-3" class="page-story-narrative glass-card hidden">
+                    <p class="story-text"><i class="fa-solid fa-spinner fa-spin"></i> Menyusun narasi profil
+                        pelanggan...</p>
+                </div>
+
+                <div class="page-layout-grid">
+                    <div class="main-column">
+                        <div class="glass-card chart-box">
+                            <h3>Top 10 Active Customers</h3>
+                            <div class="table-container" style="max-height: 400px; overflow-y: auto;">
+                                <table class="glass-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Customer Name</th>
+                                            <th>Total Sales</th>
+                                            <th>Total Profit</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="top-customer-table"></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Insights AI Section (di bawah main content) -->
+                <div class="insight-wrapper full-width">
+                    <div class="insight-column glass-card flex-col">
+                        <h3><i class="fa-solid fa-robot"></i> Insights & Recommendations AI</h3>
+                        <div id="insight-page-3" class="insight-box flex-grow">
+                            Waiting for data analysis...
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row-bottom-widgets">
+                    <div class="glass-card">
+                        <h3>Customer Segment Distribution</h3>
+                        <div class="chart-container">
+                            <canvas id="chart-segment-pie"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="glass-card chat-panel flex-col">
+                        <h3><i class="fa-regular fa-comment-dots"></i> Tanya AI</h3>
+                        <div id="chat-log-page-3" class="chat-log flex-grow">
+                            <div class="chat-message ai-message">halo! Adakah yang bisa saya bantu?
+                            </div>
+                        </div>
+                        <div class="chat-input-row">
+                            <input type="text" id="chat-input-page-3" class="glass-input chat-input"
+                                placeholder="Ask something...">
+                            <button class="btn-icon" onclick="window.AIInsight.handleInPageChat('page-3')" title="Send Chat Message"><i
+                                    class="fa-solid fa-paper-plane"></i></button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- PAGE 4: Regional Mapping -->
+            <section id="page-4" class="page-view hidden">
+                <header class="page-header glass-card">
+                    <h1>Regional Mapping</h1>
+                </header>
+                <div id="story-page-4" class="page-story-narrative glass-card hidden">
+                    <p class="story-text"><i class="fa-solid fa-spinner fa-spin"></i> Mengumpulkan cerita dari berbagai
+                        wilayah...</p>
+                </div>
+
+                <div class="page-layout-grid">
+                    <div class="main-column">
+                        <div class="glass-card chart-box mb-24">
+                            <h3>Sales Density by Region</h3>
+                            <div class="chart-container" style="position: relative; height: 300px;">
+                                <div id="chart-region-map" style="width: 100%; height: 100%;"></div>
+                            </div>
+                        </div>
+                        <div class="glass-card chart-box">
+                            <h3>Top 5 Provinces</h3>
+                            <div class="chart-container" style="height: 200px;">
+                                <canvas id="chart-province"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Insights AI Section (di bawah main content) -->
+                <div class="insight-wrapper full-width">
+                    <div class="insight-column glass-card flex-col">
+                        <h3><i class="fa-solid fa-robot"></i> Insights & Recommendations AI</h3>
+                        <div id="insight-page-4" class="insight-box flex-grow">
+                            Waiting for data analysis...
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row-bottom-widgets">
+                    <div class="glass-card chat-panel flex-col" style="grid-column: 1 / -1; height: auto;">
+                        <h3><i class="fa-regular fa-comment-dots"></i> Tanya AI</h3>
+                        <div id="chat-log-page-4" class="chat-log flex-grow" style="height: 150px;">
+                            <div class="chat-message ai-message">halo! Adakah yang bisa saya bantu?</div>
+                        </div>
+                        <div class="chat-input-row">
+                            <input type="text" id="chat-input-page-4" class="glass-input chat-input"
+                                placeholder="Ask something...">
+                            <button class="btn-icon" onclick="window.AIInsight.handleInPageChat('page-4')" title="Send Chat Message"><i
+                                    class="fa-solid fa-paper-plane"></i></button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- PAGE 6: Tableau Dashboard -->
+            <section id="page-6" class="page-view hidden">
+                <header class="page-header glass-card">
+                    <h1>Tableau Dashboard</h1>
+                </header>
+
+                <div class="glass-card mt-24 flex-grow flex-col">
+                    <div class='tableauPlaceholder' id='viz1781260889792' style='position: relative'><noscript><a href='#'><img alt='Dashboard 1 ' src='https:&#47;&#47;public.tableau.com&#47;static&#47;images&#47;MZ&#47;MZXNBTCD6&#47;1_rss.png' style='border: none' /></a></noscript><object class='tableauViz'  style='display:none;'><param name='host_url' value='https%3A%2F%2Fpublic.tableau.com%2F' /> <param name='embed_code_version' value='3' /> <param name='path' value='shared&#47;MZXNBTCD6' /> <param name='toolbar' value='yes' /><param name='static_image' value='https:&#47;&#47;public.tableau.com&#47;static&#47;images&#47;MZ&#47;MZXNBTCD6&#47;1.png' /> <param name='animate_transition' value='yes' /><param name='display_static_image' value='yes' /><param name='display_spinner' value='yes' /><param name='display_overlay' value='yes' /><param name='display_count' value='yes' /><param name='language' value='en-US' /></object></div>
+                    <script type='text/javascript'>
+                        var divElement = document.getElementById('viz1781260889792');
+                        var vizElement = divElement.getElementsByTagName('object')[0];
+                        if ( divElement.offsetWidth > 800 ) { vizElement.style.width='100%';vizElement.style.height=(divElement.offsetWidth*0.75)+'px';} else if ( divElement.offsetWidth > 500 ) { vizElement.style.width='100%';vizElement.style.height=(divElement.offsetWidth*0.75)+'px';} else { vizElement.style.width='100%';vizElement.style.height='1477px';}
+                        var scriptElement = document.createElement('script');
+                        scriptElement.src = 'https://public.tableau.com/javascripts/api/viz_v1.js';
+                        vizElement.parentNode.insertBefore(scriptElement, vizElement);
+                    </script>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <!-- Scripts -->
+    <script src="config.js?v=31"></script>
+    <script src="storyEngine.js?v=31"></script>
+    <script src="aiInsight.js?v=31"></script>
+    <script src="app.js?v=31"></script>
+</body>
+
+</html>
